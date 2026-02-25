@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leon's Dad Print Lab™</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  /* ====================================
+     ROOT & RESET
+  ==================================== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-deep: #060810;
+    --bg-card: #0d1117;
+    --bg-card2: #111827;
+    --border: rgba(0,220,180,0.15);
+    --border-bright: rgba(0,220,180,0.5);
+    --teal: #00dcb4;
+    --teal-dim: #00a88a;
+    --amber: #ffa823;
+    --amber-dim: #c97d10;
+    --red: #ff3c5f;
+    --purple: #9d4edd;
+    --text: #e2e8f0;
+    --text-muted: #64748b;
+    --glow-teal: 0 0 20px rgba(0,220,180,0.3), 0 0 60px rgba(0,220,180,0.1);
+    --glow-amber: 0 0 20px rgba(255,168,35,0.4), 0 0 60px rgba(255,168,35,0.1);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg-deep);
+    color: var(--text);
+    font-family: 'Exo 2', sans-serif;
+    font-weight: 400;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* ====================================
+     BACKGROUND GRID + NOISE TEXTURE
+  ==================================== */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,220,180,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,220,180,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(0,220,180,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 40% at 80% 100%, rgba(157,78,221,0.06) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ====================================
+     LAYOUT
+  ==================================== */
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 20px 80px;
+  }
+
+  /* ====================================
+     HEADER
+  ==================================== */
+  header {
+    text-align: center;
+    padding: 60px 0 40px;
+    position: relative;
+  }
+
+  .header-badge {
+    display: inline-block;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--teal);
+    text-transform: uppercase;
+    border: 1px solid var(--border-bright);
+    padding: 4px 14px;
+    border-radius: 2px;
+    margin-bottom: 20px;
+    animation: pulse-border 3s ease-in-out infinite;
+  }
+
+  @keyframes pulse-border {
+    0%, 100% { border-color: rgba(0,220,180,0.5); box-shadow: none; }
+    50% { border-color: rgba(0,220,180,0.9); box-shadow: var(--glow-teal); }
+  }
+
+  h1 {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: clamp(28px, 6vw, 52px);
+    line-height: 1.1;
+    letter-spacing: -1px;
+    background: linear-gradient(135deg, #ffffff 0%, var(--teal) 50%, var(--amber) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+    filter: drop-shadow(0 0 30px rgba(0,220,180,0.3));
+  }
+
+  .subtitle {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+  }
+
+  .subtitle span { color: var(--amber); }
+
+  /* ====================================
+     XP / LEVEL BAR
+  ==================================== */
+  .level-panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .level-icon {
+    font-size: 28px;
+    flex-shrink: 0;
+  }
+
+  .level-info { flex: 1; min-width: 180px; }
+
+  .level-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--teal);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .level-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .xp-bar-wrap {
+    flex: 2;
+    min-width: 200px;
+  }
+
+  .xp-label {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  .xp-bar {
+    height: 8px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .xp-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--teal-dim), var(--teal));
+    border-radius: 4px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 0 8px rgba(0,220,180,0.5);
+    width: 0%;
+  }
+
+  .unlock-hint {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--purple);
+    margin-top: 4px;
+    opacity: 0.8;
+  }
+
+  /* ====================================
+     BUTTONS
+  ==================================== */
+  .btn-row {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 32px;
+  }
+
+  .btn {
+    position: relative;
+    font-family: 'Orbitron', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 16px 28px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.2s ease;
+    overflow: hidden;
+  }
+
+  .btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 100%);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .btn:hover::before { opacity: 1; }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--teal-dim), var(--teal));
+    color: var(--bg-deep);
+    box-shadow: var(--glow-teal), inset 0 1px 0 rgba(255,255,255,0.2);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 0 30px rgba(0,220,180,0.5), 0 0 80px rgba(0,220,180,0.2), inset 0 1px 0 rgba(255,255,255,0.2);
+  }
+
+  .btn-primary:active { transform: translateY(0) scale(0.99); }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--amber);
+    border: 1px solid rgba(255,168,35,0.4);
+    box-shadow: 0 0 15px rgba(255,168,35,0.1);
+  }
+
+  .btn-secondary:hover {
+    background: rgba(255,168,35,0.08);
+    border-color: var(--amber);
+    transform: translateY(-2px);
+    box-shadow: var(--glow-amber);
+  }
+
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none !important;
+  }
+
+  /* ====================================
+     LOADING STATE
+  ==================================== */
+  .loading-overlay {
+    display: none;
+    text-align: center;
+    padding: 40px 20px;
+    animation: fade-in 0.2s ease;
+  }
+
+  .loading-overlay.active { display: block; }
+
+  .loading-spinner {
+    width: 48px;
+    height: 48px;
+    border: 3px solid var(--border);
+    border-top-color: var(--teal);
+    border-radius: 50%;
+    margin: 0 auto 20px;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-text {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 14px;
+    color: var(--teal);
+    animation: flicker 0.1s ease-in-out infinite alternate;
+  }
+
+  @keyframes flicker {
+    from { opacity: 1; }
+    to { opacity: 0.85; }
+  }
+
+  @keyframes fade-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ====================================
+     IDEA CARD
+  ==================================== */
+  .idea-card {
+    display: none;
+    background: var(--bg-card);
+    border: 1px solid var(--border-bright);
+    border-radius: 12px;
+    padding: 28px;
+    margin-bottom: 24px;
+    box-shadow: 0 0 40px rgba(0,220,180,0.08), 0 20px 40px rgba(0,0,0,0.4);
+    animation: slide-up 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .idea-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--teal), var(--amber), var(--teal));
+    background-size: 200% 100%;
+    animation: shimmer 3s linear infinite;
+  }
+
+  @keyframes shimmer {
+    from { background-position: 0% 0%; }
+    to { background-position: 200% 0%; }
+  }
+
+  .idea-card.active { display: block; }
+
+  @keyframes slide-up {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .card-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 20px;
+    font-weight: 900;
+    color: #fff;
+    line-height: 1.2;
+    flex: 1;
+  }
+
+  .card-badges {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+
+  .badge {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 3px;
+    border: 1px solid;
+  }
+
+  .badge-category { color: var(--teal); border-color: rgba(0,220,180,0.4); background: rgba(0,220,180,0.08); }
+  .badge-theme { color: var(--amber); border-color: rgba(255,168,35,0.4); background: rgba(255,168,35,0.06); }
+  .badge-twist { color: var(--purple); border-color: rgba(157,78,221,0.4); background: rgba(157,78,221,0.06); }
+
+  .card-description {
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--text);
+    margin-bottom: 24px;
+    border-left: 3px solid var(--teal);
+    padding-left: 16px;
+    background: rgba(0,220,180,0.03);
+    padding: 12px 16px;
+    border-radius: 0 6px 6px 0;
+  }
+
+  .card-specs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .spec-item {
+    background: var(--bg-card2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+  }
+
+  .spec-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+
+  .spec-value {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .upgrade-box {
+    background: linear-gradient(135deg, rgba(157,78,221,0.08), rgba(157,78,221,0.04));
+    border: 1px solid rgba(157,78,221,0.3);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+
+  .upgrade-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--purple);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .upgrade-text {
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  /* ====================================
+     STL PROMPT CARD
+  ==================================== */
+  .stl-card {
+    display: none;
+    background: var(--bg-card);
+    border: 1px solid rgba(255,168,35,0.3);
+    border-radius: 12px;
+    padding: 28px;
+    margin-bottom: 24px;
+    box-shadow: 0 0 40px rgba(255,168,35,0.05), 0 20px 40px rgba(0,0,0,0.4);
+    animation: slide-up 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+  }
+
+  .stl-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--amber), var(--purple), var(--amber));
+    background-size: 200% 100%;
+    animation: shimmer 3s linear infinite;
+  }
+
+  .stl-card.active { display: block; }
+
+  .stl-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .stl-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--amber);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .copy-btn {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    background: rgba(255,168,35,0.1);
+    color: var(--amber);
+    border: 1px solid rgba(255,168,35,0.4);
+    padding: 6px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 1px;
+  }
+
+  .copy-btn:hover { background: rgba(255,168,35,0.2); }
+  .copy-btn.copied { color: var(--teal); border-color: var(--teal); background: rgba(0,220,180,0.1); }
+
+  .stl-prompt {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    line-height: 2;
+    color: #c9d1d9;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px;
+    white-space: pre-line;
+  }
+
+  .stl-prompt .key { color: var(--amber); }
+  .stl-prompt .val { color: #e2e8f0; }
+
+  /* ====================================
+     UNLOCK TOAST
+  ==================================== */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: var(--bg-card);
+    border: 1px solid var(--teal);
+    border-radius: 10px;
+    padding: 16px 20px;
+    z-index: 1000;
+    box-shadow: var(--glow-teal), 0 20px 40px rgba(0,0,0,0.5);
+    animation: toast-in 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    max-width: 280px;
+  }
+
+  .toast.hiding { animation: toast-out 0.3s ease forwards; }
+
+  @keyframes toast-in {
+    from { opacity: 0; transform: translateY(20px) scale(0.9); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @keyframes toast-out {
+    from { opacity: 1; transform: translateY(0); }
+    to { opacity: 0; transform: translateY(10px); }
+  }
+
+  .toast-emoji { font-size: 24px; margin-bottom: 6px; }
+  .toast-title { font-family: 'Orbitron', monospace; font-size: 12px; font-weight: 700; color: var(--teal); letter-spacing: 2px; margin-bottom: 4px; }
+  .toast-body { font-size: 13px; color: var(--text-muted); }
+
+  /* ====================================
+     HISTORY
+  ==================================== */
+  .history-section {
+    display: none;
+    margin-top: 12px;
+  }
+
+  .history-section.active { display: block; }
+
+  .history-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .history-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    cursor: default;
+    transition: border-color 0.2s;
+  }
+
+  .history-item:hover { border-color: rgba(0,220,180,0.3); }
+  .history-name { color: var(--text); font-weight: 600; }
+  .history-meta { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--text-muted); }
+
+  /* ====================================
+     FOOTER
+  ==================================== */
+  footer {
+    text-align: center;
+    padding: 20px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    position: relative;
+    z-index: 1;
+  }
+
+  footer span { color: var(--teal); }
+
+  /* ====================================
+     SCANLINE EFFECT (subtle)
+  ==================================== */
+  .scanlines {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0,0,0,0.03) 0px,
+      rgba(0,0,0,0.03) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    z-index: 999;
+  }
+
+  /* ====================================
+     RESPONSIVE
+  ==================================== */
+  @media (max-width: 600px) {
+    header { padding: 40px 0 28px; }
+    .btn { padding: 14px 18px; font-size: 11px; }
+    .card-specs { grid-template-columns: 1fr 1fr; }
+    .level-panel { gap: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="scanlines"></div>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-badge">v1.0.0 — OFFICIAL BUILD</div>
+    <h1>Leon's Dad Print Lab™</h1>
+    <p class="subtitle">Leveling up <span>Gamer</span> → <span>Dad</span> → <span>Backyard Engineer</span></p>
+  </header>
+
+  <!-- LEVEL PANEL -->
+  <div class="level-panel">
+    <div class="level-icon" id="levelIcon">👶</div>
+    <div class="level-info">
+      <div class="level-title">Dad Level <span id="levelNum">0</span></div>
+      <div class="level-name" id="levelName">New Recruit</div>
+    </div>
+    <div class="xp-bar-wrap">
+      <div class="xp-label">
+        <span id="xpCurrent">0 XP</span>
+        <span id="xpNext">50 XP to next level</span>
+      </div>
+      <div class="xp-bar">
+        <div class="xp-fill" id="xpFill"></div>
+      </div>
+      <div class="unlock-hint" id="unlockHint"></div>
+    </div>
+  </div>
+
+  <!-- BUTTONS -->
+  <div class="btn-row">
+    <button class="btn btn-primary" id="generateBtn" onclick="generateIdea()">
+      ⚡ Generate Legendary Print
+    </button>
+    <button class="btn btn-secondary" id="stlBtn" onclick="generateSTL()" disabled>
+      🧩 Generate STL Concept Prompt
+    </button>
+  </div>
+
+  <!-- LOADING -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-spinner"></div>
+    <div class="loading-text" id="loadingText">Initializing...</div>
+  </div>
+
+  <!-- IDEA CARD -->
+  <div class="idea-card" id="ideaCard">
+    <div class="card-header">
+      <div class="card-title" id="cardTitle">—</div>
+    </div>
+    <div class="card-badges" id="cardBadges"></div>
+    <div class="card-description" id="cardDesc">—</div>
+    <div class="card-specs" id="cardSpecs"></div>
+    <div class="upgrade-box" id="upgradeBox" style="display:none">
+      <div class="upgrade-label">🚀 Upgrade Path</div>
+      <div class="upgrade-text" id="upgradeText">—</div>
+    </div>
+  </div>
+
+  <!-- STL CARD -->
+  <div class="stl-card" id="stlCard">
+    <div class="stl-header">
+      <div class="stl-title">📐 STL Concept Prompt</div>
+      <button class="copy-btn" id="copyBtn" onclick="copyPrompt()">[ COPY ]</button>
+    </div>
+    <div class="stl-prompt" id="stlPrompt"></div>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="history-section" id="historySection">
+    <div class="history-title">⏱ Print History</div>
+    <div class="history-list" id="historyList"></div>
+  </div>
+
+</div>
+
+<footer>
+  <span>Leon's Dad Print Lab™</span> — Built with ❤️ and PLA · All rights reserved to the Filament Warlord
+</footer>
+
+<script>
+// ============================================================
+//  DATA TABLES
+// ============================================================
+
+const CATEGORIES = [
+  "Practical Household Upgrade",
+  "Gamer Setup Enhancement",
+  "Baby Survival Tool",
+  "Garden Prototype",
+  "Drone Attachment",
+  "Gift for a Friend",
+  "Useless but Legendary"
+];
+
+const THEMES = [
+  "Minecraft Blocky",
+  "Tactical Valorant Minimal",
+  "Wholesome Dad",
+  "Overengineered Prototype",
+  "Modular System",
+  "Printed at 2AM"
+];
+
+const TWISTS = [
+  "Hidden Compartment",
+  "Modular Snap-Fit",
+  "Magnetic",
+  "Glow-in-the-Dark",
+  "Stackable",
+  "Parametric Sizing",
+  "Foldable",
+  "Waterproof",
+  "Shock-Absorbing"
+];
+
+const LOADING_MESSAGES = [
+  "Calibrating dad instincts…",
+  "Consulting Leon…",
+  "Simulating filament economics…",
+  "Checking Valorant aim… failed… retrying…",
+  "Measuring garden procrastination levels…",
+  "Calculating XP from unopened seed packets…",
+  "Referencing 3AM inspiration archive…",
+  "Cross-checking with Minecraft wiki…",
+  "Estimating drone lift coefficient…",
+  "Asking Leon if this is a good idea…",
+  "Overengineering in progress…",
+  "Consulting backyard blueprint v0.9…"
+];
+
+// category -> [name prefix, description template, upgrade idea]
+const IDEAS = {
+  "Practical Household Upgrade": [
+    {
+      names: ["The CableNest Pro", "WallDock Ultra", "Drawer Organizer Mk.II", "KeyHub Station", "The Charging Throne"],
+      desc: (tw) => `A sleek wall-mounted organizer with a ${tw.toLowerCase()} mechanism that finally solves the cable chaos. It attaches behind the monitor stand or beside the power strip, keeping everything within arm's reach during gaming sessions. Leon-proof design with no sharp edges.`,
+      upgrade: "Add a secondary tray for Leon's future gaming controller. He'll be ready in ~4 years."
+    },
+    {
+      names: ["SpiceRack v3", "PantryStack Core", "The Shelf Expander"],
+      desc: (tw) => `Modular pantry shelf insert with ${tw.toLowerCase()} mounting — triples usable vertical space. Clips onto standard shelf rails without tools. Designed to survive the chaos of a household that also has a drone in the living room.`,
+      upgrade: "Parametrize dimensions in OpenSCAD so it fits any cabinet in the house."
+    }
+  ],
+  "Gamer Setup Enhancement": [
+    {
+      names: ["The Headset Altar", "Monitor Riser Node", "Desk Cable Spine", "RGB Diffuser Shell"],
+      desc: (tw) => `A ${tw.toLowerCase()} headset stand with integrated cable management wings. Mounts to the desk edge or sits freestanding. Has a small tray for snacks, obviously. Valorant-inspired geometric paneling on the sides.`,
+      upgrade: "Add a small printed phone dock on the side arm — 'phone holder during games' is an underrated life upgrade."
+    },
+    {
+      names: ["Controller Dock", "Joystick Cradle Pro", "The Peripheral Throne"],
+      desc: (tw) => `A dual-controller cradle with ${tw.toLowerCase()} body for easy one-hand removal. Weighted base prevents tipping during rage moments. Low-poly geometric style inspired by Minecraft terrain chunks.`,
+      upgrade: "Print a matching Leon-sized mini controller for the next generation. Non-functional, but legendary."
+    }
+  ],
+  "Baby Survival Tool": [
+    {
+      names: ["The Bottle Turret", "NightNurse Station", "Leon's Launch Pad", "SleepOps Mk.I"],
+      desc: (tw) => `A bedside bottle organizer with ${tw.toLowerCase()} slots for three bottles, a dummy clip holder, and a phone tray for 3AM doom-scrolling. Prints in two parts. Survived 73 consecutive nights in testing (unverified).`,
+      upgrade: "Add a soft-glow LED channel — prints in translucent PETG, plugs into a USB nightlight."
+    },
+    {
+      names: ["Wipe Dispenser V2", "Nappy Caddy Ultra", "The Supply Hub"],
+      desc: (tw) => `Wall-mounted nappy caddy with ${tw.toLowerCase()} compartments for wipes, cream, and the 47 other things that are apparently essential. Mounts with two screws. Prints in 8 hours flat.`,
+      upgrade: "Engrave 'LEON SUPPLY CACHE' on the front panel. Morale booster for 4AM operations."
+    }
+  ],
+  "Garden Prototype": [
+    {
+      names: ["SeedStation Alpha", "GrowGrid Core", "The Planter Array", "IrriDrip v0.3"],
+      desc: (tw) => `A ${tw.toLowerCase()} seed tray with labeling slots and self-draining channels. Slots into a standard tray or mounts to a raised bed rail. Designed to actually get the garden going this year.`,
+      upgrade: "Print an OpenSCAD-driven version that scales to any bed size. Parametric gardening is the way."
+    },
+    {
+      names: ["Hose Reel Bracket", "SprayNozzle Dock", "The Tool Wall"],
+      desc: (tw) => `A ${tw.toLowerCase()} tool wall bracket for garden equipment — spade, fork, hose nozzle all organised in one. Mounts to a fence post or shed wall. Will survive at least one English summer.`,
+      upgrade: "Design a matching modular bracket set and list it on Printables — the garden community will love this."
+    }
+  ],
+  "Drone Attachment": [
+    {
+      names: ["LandingPad Mk.I", "PropGuard Frame", "The Gimbal Sled", "ArmExtender V2"],
+      desc: (tw) => `A ${tw.toLowerCase()} landing gear upgrade for improved stability on grass surfaces. Wider stance, lower centre of gravity, snap-fits onto existing arm mounts without screws. Tested on a theoretical grass surface.`,
+      upgrade: "Add a GoPro mount rail at 45° — turns the build into an aerial photography rig overnight."
+    },
+    {
+      names: ["CamRig Alpha", "Battery Bay Insert", "ESC Cooling Shroud"],
+      desc: (tw) => `A ${tw.toLowerCase()} battery bay insert with improved retention and cable management. Reduces battery rattle at high throttle and adds a clean rear cover. PETG recommended for heat tolerance.`,
+      upgrade: "Print a spare set in a different colour to hot-swap batteries in the field. Professional-tier energy."
+    }
+  ],
+  "Gift for a Friend": [
+    {
+      names: ["The Mug Handler Pro", "Coaster Stack Set", "Cable Organizer Kit", "Phone Tripod Mk.I"],
+      desc: (tw) => `A set of ${tw.toLowerCase()} coasters with a central stacking hub — each coaster interlocks when stacked. Prints in 20 minutes each. The kind of gift that actually gets used, unlike most printed gifts.`,
+      upgrade: "Personalise each coaster with a different game logo. Minecraft, Valorant, etc. People love this."
+    },
+    {
+      names: ["Desk Mini Planter", "KeyHolder Node", "The Desk Companion"],
+      desc: (tw) => `A ${tw.toLowerCase()} desk planter that doubles as a pen holder. Splits down the middle for easy assembly. Small enough to fit on any desk, big enough to be genuinely useful.`,
+      upgrade: "Add a small tray base that captures water runoff. This is the upgrade that separates engineers from hobbyists."
+    }
+  ],
+  "Useless but Legendary": [
+    {
+      names: ["The Valorant Trophy Shrine", "Minecraft Steve Bust", "Leon's First Crown", "The Filament Spool Trophy"],
+      desc: (tw) => `A completely unnecessary but profoundly important ${tw.toLowerCase()} desk centrepiece that serves no practical purpose whatsoever. Estimated print time: longer than it should be. Estimated usefulness: zero. Estimated smiles: many.`,
+      upgrade: "Add an LED base insert with a USB power cable. Light it up like a sacred artefact."
+    },
+    {
+      names: ["The Procrastination Gauge", "Garden Planning Indicator", "The Backyard Progress Dial"],
+      desc: (tw) => `A ${tw.toLowerCase()} dial that displays current garden project completion status, ranging from 'Not Started' to 'Still Planning'. Mounts on the kitchen wall. Updates manually. Brutally accurate.`,
+      upgrade: "Add a secondary dial for 'Drone Build Progress'. Two dials. One truth."
+    }
+  ],
+  "Legendary Dad Artifacts": [
+    {
+      names: ["The Leon Throne", "Dad HQ Command Console", "The Family Relic"],
+      desc: (tw) => `A ${tw.toLowerCase()} ceremonial artefact combining elements of all previous prints — a family crest plaque with integrated cable management, a drone charging bay, and a small shelf for Leon's first controller. Designed to be passed down.`,
+      upgrade: "Engrave the date, the coordinates of the house, and Leon's full name. This one's forever."
+    }
+  ]
+};
+
+const LEVEL_TITLES = [
+  { level: 0, name: "New Recruit", icon: "👶" },
+  { level: 1, name: "Sleep-Deprived Engineer", icon: "☕" },
+  { level: 2, name: "Tactical Bottle Specialist", icon: "🍼" },
+  { level: 3, name: "Backyard Visionary", icon: "🌱" },
+  { level: 4, name: "Filament Warlord", icon: "🧵" },
+  { level: 5, name: "Legendary Dad Inventor", icon: "⚡" },
+  { level: 10, name: "Drone Commander Dad", icon: "🚁" },
+  { level: 15, name: "Patriarch of the Print Lab", icon: "👑" }
+];
+
+const PRINT_TIMES = ["~2 hours", "~4 hours", "~6 hours", "Overnight (8+ hrs)", "Long weekend", "~90 minutes"];
+const FILAMENT = ["Low (~20g)", "Medium (~60g)", "High (~120g)", "Very Low (~8g)", "Medium-High (~90g)"];
+const DIFFICULTY = ["Easy", "Easy-Medium", "Medium", "Advanced", "Medium (needs supports)"];
+const MATERIALS = ["PLA", "PETG", "PLA+", "PETG (heat areas)", "TPU (flexible parts)", "PLA Silk"];
+
+const STL_SHAPES = [
+  "Rectangular housing with chamfered edges",
+  "Cylindrical body with flat mounting faces",
+  "Low-poly geometric shell",
+  "Rounded rectangular enclosure",
+  "Multi-part assembly with central hub",
+  "Interlocking tile system"
+];
+
+const STL_MOUNTING = [
+  "M3 bolt inserts, screw-mount to wall",
+  "Snap-fit clips, no hardware required",
+  "Magnetic base (embedded 20mm magnets)",
+  "Press-fit onto standard shelf rail",
+  "Double-sided tape pads on base",
+  "Clamp mount, adjustable to 25–40mm stock"
+];
+
+// ============================================================
+//  STATE
+// ============================================================
+let state = {
+  xp: 0,
+  level: 0,
+  totalGenerations: 0,
+  history: [],
+  currentIdea: null
+};
+
+// ============================================================
+//  HELPERS
+// ============================================================
+function rand(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function getLevelInfo(level) {
+  let info = LEVEL_TITLES[0];
+  for (const t of LEVEL_TITLES) {
+    if (level >= t.level) info = t;
+  }
+  return info;
+}
+
+function getUnlockHint() {
+  if (state.level < 5)  return `🔒 Level 5: Garden ideas boost`;
+  if (state.level < 10) return `🔒 Level 10: Drone category unlocked`;
+  if (state.level < 15) return `🔒 Level 15: Legendary Dad Artifacts`;
+  return `🏆 All categories unlocked`;
+}
+
+// ============================================================
+//  XP + LEVEL UPDATE
+// ============================================================
+function addXP(amount) {
+  const prevLevel = state.level;
+  state.xp += amount;
+  state.level = Math.floor(state.xp / 50);
+
+  updateLevelUI();
+
+  // check unlocks
+  const unlocks = [
+    { level: 5, title: "LEVEL 5 UNLOCKED", body: "Garden ideas now appear more frequently!" },
+    { level: 10, title: "DRONE CATEGORY UNLOCKED", body: "Drone attachments are now in the pool!" },
+    { level: 15, title: "LEGENDARY DAD ARTIFACTS", body: "The rarest category has been unlocked. 👑" }
+  ];
+  for (const u of unlocks) {
+    if (prevLevel < u.level && state.level >= u.level) {
+      showToast("🔓", u.title, u.body);
+    }
+  }
+}
+
+function updateLevelUI() {
+  const info = getLevelInfo(state.level);
+  const xpInLevel = state.xp % 50;
+  const pct = (xpInLevel / 50) * 100;
+
+  document.getElementById('levelNum').textContent = state.level;
+  document.getElementById('levelName').textContent = info.name;
+  document.getElementById('levelIcon').textContent = info.icon;
+  document.getElementById('xpCurrent').textContent = state.xp + ' XP';
+  document.getElementById('xpNext').textContent = (50 - xpInLevel) + ' XP to next level';
+  document.getElementById('xpFill').style.width = pct + '%';
+  document.getElementById('unlockHint').textContent = getUnlockHint();
+}
+
+// ============================================================
+//  CATEGORY WEIGHTED POOL
+// ============================================================
+function buildCategoryPool() {
+  const base = [...CATEGORIES];
+  const pool = [...base];
+
+  // level 5+: add extra garden slots
+  if (state.level >= 5) {
+    pool.push("Garden Prototype", "Garden Prototype");
+  }
+  // level 10+: add drone
+  if (state.level >= 10) {
+    pool.push("Drone Attachment", "Drone Attachment");
+  }
+  // level 15+: legendary artifacts
+  if (state.level >= 15) {
+    pool.push("Legendary Dad Artifacts");
+  }
+
+  return pool;
+}
+
+// ============================================================
+//  GENERATE IDEA
+// ============================================================
+function generateIdea() {
+  const loadingMsgs = [...LOADING_MESSAGES];
+  const msg1 = rand(loadingMsgs);
+
+  document.getElementById('loadingOverlay').classList.add('active');
+  document.getElementById('ideaCard').classList.remove('active');
+  document.getElementById('stlCard').classList.remove('active');
+  document.getElementById('loadingText').textContent = msg1;
+  document.getElementById('generateBtn').disabled = true;
+  document.getElementById('stlBtn').disabled = true;
+
+  setTimeout(() => {
+    const msg2 = rand(loadingMsgs.filter(m => m !== msg1));
+    document.getElementById('loadingText').textContent = msg2;
+  }, 700);
+
+  setTimeout(() => {
+    document.getElementById('loadingOverlay').classList.remove('active');
+    document.getElementById('generateBtn').disabled = false;
+    document.getElementById('stlBtn').disabled = false;
+    renderIdea();
+    addXP(10);
+    state.totalGenerations++;
+  }, 1500);
+}
+
+function renderIdea() {
+  const pool = buildCategoryPool();
+  const category = rand(pool);
+  const theme = rand(THEMES);
+  const twist = rand(TWISTS);
+
+  const ideas = IDEAS[category] || IDEAS["Useless but Legendary"];
+  const idea = rand(ideas);
+  const name = rand(idea.names);
+  const desc = idea.desc(twist);
+  const upgrade = idea.upgrade;
+  const printTime = rand(PRINT_TIMES);
+  const filament = rand(FILAMENT);
+  const difficulty = rand(DIFFICULTY);
+  const material = rand(MATERIALS);
+
+  // store for STL generation
+  state.currentIdea = { name, category, theme, twist, desc, printTime, filament, difficulty, material };
+
+  // add to history
+  state.history.unshift({ name, category, theme });
+  if (state.history.length > 8) state.history.pop();
+
+  // render card
+  document.getElementById('cardTitle').textContent = '🧠 ' + name;
+
+  document.getElementById('cardBadges').innerHTML = `
+    <span class="badge badge-category">${category}</span>
+    <span class="badge badge-theme">${theme}</span>
+    <span class="badge badge-twist">${twist}</span>
+  `;
+
+  document.getElementById('cardDesc').innerHTML = '📦 ' + desc;
+
+  document.getElementById('cardSpecs').innerHTML = `
+    <div class="spec-item">
+      <div class="spec-label">⏱ Print Time</div>
+      <div class="spec-value">${printTime}</div>
+    </div>
+    <div class="spec-item">
+      <div class="spec-label">🧵 Filament</div>
+      <div class="spec-value">${filament}</div>
+    </div>
+    <div class="spec-item">
+      <div class="spec-label">🛠 Difficulty</div>
+      <div class="spec-value">${difficulty}</div>
+    </div>
+    <div class="spec-item">
+      <div class="spec-label">🧪 Material</div>
+      <div class="spec-value">${material}</div>
+    </div>
+  `;
+
+  if (upgrade) {
+    document.getElementById('upgradeBox').style.display = 'block';
+    document.getElementById('upgradeText').textContent = upgrade;
+  } else {
+    document.getElementById('upgradeBox').style.display = 'none';
+  }
+
+  document.getElementById('ideaCard').classList.add('active');
+  renderHistory();
+}
+
+// ============================================================
+//  GENERATE STL PROMPT
+// ============================================================
+function generateSTL() {
+  if (!state.currentIdea) return;
+  const { name, category, theme, twist, material, printTime, difficulty } = state.currentIdea;
+
+  const shape = rand(STL_SHAPES);
+  const mounting = rand(STL_MOUNTING);
+  const dims = `${40 + Math.floor(Math.random()*80)} x ${30 + Math.floor(Math.random()*60)} x ${20 + Math.floor(Math.random()*50)} mm`;
+  const tolerance = "0.2 mm clearance for all mating parts; 0.4 mm for snap-fit tabs";
+  const orientation = `Print face-down; no brim required; ${Math.random() > 0.5 ? 'supports needed for overhangs' : 'self-supporting geometry'}.`;
+
+  const promptText =
+    `Object name:         ${name}\n` +
+    `Category:            ${category}\n` +
+    `Design aesthetic:    ${theme}\n` +
+    `Key feature:         ${twist}\n` +
+    `\n` +
+    `Object shape:        ${shape}\n` +
+    `Dimensions:          ${dims} (adjust parametrically as needed)\n` +
+    `Mounting system:     ${mounting}\n` +
+    `Tolerance notes:     ${tolerance}\n` +
+    `Print orientation:   ${orientation}\n` +
+    `Material:            ${material}\n` +
+    `Infill:              20–30% Gyroid for strength/weight balance\n` +
+    `Layer height:        0.2 mm standard; 0.12 mm for visible surfaces\n` +
+    `\n` +
+    `Software target:     Fusion 360 / OpenSCAD / AI CAD generator\n` +
+    `Notes:               Design for FDM; avoid overhangs >45°. Keep wall thickness ≥1.6 mm.`;
+
+  // color the keys
+  const colored = promptText.replace(/^(.+?):/gm, '<span class="key">$1:</span>');
+  document.getElementById('stlPrompt').innerHTML = colored;
+  document.getElementById('stlCard').classList.add('active');
+  document.getElementById('copyBtn').textContent = '[ COPY ]';
+  document.getElementById('copyBtn').classList.remove('copied');
+}
+
+// ============================================================
+//  COPY TO CLIPBOARD
+// ============================================================
+function copyPrompt() {
+  const text = document.getElementById('stlPrompt').innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = '[ COPIED ✓ ]';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = '[ COPY ]';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+
+// ============================================================
+//  HISTORY
+// ============================================================
+function renderHistory() {
+  if (state.history.length === 0) return;
+  document.getElementById('historySection').classList.add('active');
+  document.getElementById('historyList').innerHTML = state.history.map(h => `
+    <div class="history-item">
+      <span class="history-name">${h.name}</span>
+      <span class="history-meta">${h.category} · ${h.theme}</span>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+//  TOAST
+// ============================================================
+function showToast(emoji, title, body) {
+  const existing = document.querySelector('.toast');
+  if (existing) existing.remove();
+
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.innerHTML = `
+    <div class="toast-emoji">${emoji}</div>
+    <div class="toast-title">${title}</div>
+    <div class="toast-body">${body}</div>
+  `;
+  document.body.appendChild(el);
+
+  setTimeout(() => {
+    el.classList.add('hiding');
+    setTimeout(() => el.remove(), 300);
+  }, 3500);
+}
+
+// ============================================================
+//  INIT
+// ============================================================
+updateLevelUI();
+</script>
+</body>
+</html>
